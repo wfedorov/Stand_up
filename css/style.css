@@ -1465,3 +1465,8 @@ a.comic{display:block;color:inherit;text-decoration:none}
 }
 /* планшет и небольшие ноутбуки: 4-е фото коллажа мешает тексту */
 @media (min-width:769px) and (max-width:1200px){.about--cl .about__p--4{display:none}}
+/* История клуба: длинные тексты из макета */
+@media (min-width:1281px){.hc__t{width:calc(912*var(--u))}}
+@media (min-width:769px){.hist__s .hc{height:auto;min-height:calc(360*var(--u))}}
+@media (min-width:769px) and (max-width:1280px){.hc__t{width:auto;flex:1}.hc__ph{flex:none;width:48%}.hc__ph img{min-width:0}}
+@media (max-width:768px){#why .about__p--5{object-position:50% 75%}}
