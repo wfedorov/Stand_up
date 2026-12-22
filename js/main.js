@@ -763,7 +763,7 @@
         const bot = side(W, st, d, r).map(([x, y]) => [W - x, H - y]); bot[0] = [W, H - d / 2];
         pts = [...top, [W, d / 2], ...bot, [0, H - d / 2]];
       } else {
-        const d = sm ? 12 : Math.min(24, W * .02), st = sm ? [14, 34] : [18, 54];
+        const d = sm ? 20 : Math.min(24, W * .02), st = sm ? [16, 40] : [18, 54];
         pts = [...side(W, st, d, r).map(([x, y]) => [x, y]), ...side(H, st, d, r).map(([y, x]) => [W - x, y]),
                ...side(W, st, d, r).map(([x, y]) => [W - x, H - y]), ...side(H, st, d, r).map(([y, x]) => [x, H - y])];
       }
