@@ -191,11 +191,14 @@
   const bar = $('.top'), first = $('.first');
   let lastY = scrollY, quietTill = 0;
   const showBar = on => { document.documentElement.classList.toggle('hdr', on); bar.inert = !on; };
+  /* в закреплённом блоке «Что мы делаем» шапку не показываем */
+  const pinned = () => { const c = $('.chat2'); if (!c) return false; const r = c.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight * .6; };
   if (!first && bar) {   /* внутренние страницы: шапка видна вверху, прячется при прокрутке вниз и возвращается при прокрутке вверх */
     showBar(true);
     addEventListener('scroll', () => {
       const y = scrollY, d = y - lastY;
       if (y < bar.offsetHeight) showBar(true);
+      else if (pinned()) showBar(false);
       else if (Math.abs(d) < 6) return;
       else showBar(d < 0);
       lastY = y;
@@ -203,7 +206,7 @@
   }
   if (first) addEventListener('scroll', () => {
     const y = scrollY, d = y - lastY;
-    if (first.getBoundingClientRect().bottom > 0 || Date.now() < quietTill) showBar(false);
+    if (first.getBoundingClientRect().bottom > 0 || Date.now() < quietTill || pinned()) showBar(false);
     else if (Math.abs(d) < 6) return;
     else showBar(d < 0);
     lastY = y;
@@ -767,5 +770,48 @@
       el.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
     });
     const ro = new ResizeObserver(tear); tears.forEach(([el]) => ro.observe(el)); tear();
+  }
+  // «Что мы делаем»: экран закреплён, каждое сообщение появляется по прокрутке
+  const chat2 = $('.chat2');
+  if (chat2) {
+    const rows = $$('.qmw', chat2);
+    let shown = -1, fitT = 0;
+    /* если пара не помещается по высоте экрана: сначала уменьшаем следующую пару, потом прячем её ответ, потом её целиком */
+    const fit = () => {
+      /* меряем на невидимой копии в конечном состоянии, чтобы ничего не успело обрезаться */
+      const L = $('.chat2__l', chat2), c = L.cloneNode(true);
+      c.classList.remove('t1', 't2', 't3'); c.classList.add('mz'); c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${L.clientWidth}px;height:auto;flex:none;overflow:visible`;
+      L.parentNode.appendChild(c);
+      const want = [];
+      for (const k of ['t1', 't2', 't3']) { if (c.scrollHeight - L.clientHeight <= 2) break; c.classList.add(k); want.push(k); }
+      c.remove();
+      L.classList.remove('t1', 't2', 't3'); want.forEach(k => L.classList.add(k));
+    };
+    addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fit, 200); });
+    const tick = () => {
+      const r = chat2.getBoundingClientRect(), card = $('.chat2__c', chat2);
+      const run = r.height - card.offsetHeight - parseFloat(getComputedStyle(chat2).paddingBottom || 0);
+      let n;
+      if (r.top > innerHeight * .5) n = 0;
+      else n = Math.min(rows.length / 2, 1 + Math.floor(Math.max(0, -r.top) / Math.max(1, run) * rows.length / 2));
+      if (n === shown) return;
+      shown = n;
+      const L = $('.chat2__l', chat2); L.scrollTop = 0;
+      /* плавная смена: уходящая пара улетает вверх поверх остальных (не занимает места), оставшиеся плавно съезжают на новое место */
+      const top0 = new Map(rows.filter(w => w.classList.contains('on')).map(w => [w, w.getBoundingClientRect().top]));
+      rows.forEach((w, i) => { const pr = Math.floor(i / 2), cur = n > 0 && pr === n - 1, nx = n > 0 && pr === n, on = cur || nx;
+        const was = w.classList.contains('on'), fresh = on && !was;
+        if (was && !on) { w.style.top = `${w.offsetTop}px`; w.classList.add('out'); clearTimeout(w._o); w._o = setTimeout(() => { w.classList.remove('out'); w.style.top = ''; }, 450); }
+        if (on) { clearTimeout(w._o); w.classList.remove('out'); w.style.top = ''; }
+        w.style.setProperty('--dl', fresh && nx ? '.3s' : '0s');
+        w.classList.toggle('on', on); w.classList.toggle('nx', nx); });
+      fit();
+      rows.forEach(w => { if (!w.classList.contains('on') || w.classList.contains('out')) return;
+        if (!top0.has(w)) return; const d = top0.get(w) - w.getBoundingClientRect().top; if (!d || Math.abs(d) > innerHeight * 1.5) return;
+        w.style.transition = 'none'; w.style.transform = `translateY(${d}px)`; void w.offsetHeight;
+        w.style.transition = ''; w.style.transform = ''; });
+    };
+    addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
   }
 })();

@@ -1242,3 +1242,157 @@ a.comic{display:block;color:inherit;text-decoration:none}
 .chat__st::after{bottom:0;height:calc(244*var(--u));background:linear-gradient(rgba(235,235,232,0),var(--bg) 75%);-webkit-mask:linear-gradient(transparent,#000 50%);mask:linear-gradient(transparent,#000 50%)}
 .about--cl .about__p{object-position:50% 22%}
 @media (max-width:768px){.chat{--t:440px}.chat__st::before{height:calc(var(--ht) + 110px)}.chat__st::after{height:150px}}
+
+/* ===== «Что мы делаем» v2: переписка ===== */
+.chat2{padding:0 calc(8*var(--u)) calc(80*var(--u))}
+.chat2__c{position:relative;overflow:hidden;isolation:isolate;padding:calc(80*var(--u)) calc(48*var(--u));border:4px solid #fff;border-radius:calc(32*var(--u));background:#fee689}
+.chat2__c::before{content:"";position:absolute;z-index:-1;left:calc(-235*var(--u));bottom:calc(-400*var(--u));width:calc(894*var(--u));height:calc(894*var(--u));border-radius:50%;background:radial-gradient(closest-side,rgba(255,243,198,.85),rgba(255,243,198,0));pointer-events:none}
+.chat2__bg{--t:calc(1080*var(--u));position:absolute;z-index:-2;top:calc(-1*var(--t));left:calc(-1*var(--t));width:calc(100% + 2*var(--t));height:calc(100% + 2*var(--t));background:url(../assets/ab/doodles-y.webp) 0 0/var(--t) var(--t) repeat;opacity:.2;animation:c2drift 90s linear infinite;will-change:transform;pointer-events:none}
+@keyframes c2drift{to{transform:translate3d(var(--t),var(--t),0)}}
+.chat2 .h2{text-align:center;margin-bottom:calc(48*var(--u))}
+.chat2__l{display:flex;flex-direction:column;gap:calc(32*var(--u));padding:0 calc(4*var(--u))}
+.qmp{display:flex;flex-direction:column;gap:calc(24*var(--u))}
+.qmr{display:flex;align-items:flex-end;gap:calc(16*var(--u));opacity:0;transform:translateY(calc(40*var(--u))) scale(.92);transition:opacity .45s,transform .7s var(--ease)}
+.qmr--q{justify-content:flex-end;transform-origin:100% 100%}
+.qmr--a{transform-origin:0 100%}
+.qmp.in .qmr{opacity:1;transform:none}
+.qmp.in .qmr--a{transition-delay:.55s}
+.qma{flex:none;display:grid;place-items:center;width:calc(80*var(--u));height:calc(80*var(--u));border-radius:50%}
+.qma--u{background:#fff}.qma--u img{width:calc(48*var(--u));height:calc(48*var(--u))}
+.qma--c{background:var(--pink)}.qma--c img{width:calc(60*var(--u));height:calc(60*var(--u))}
+.qmp.in .qma img{animation:avw .9s var(--ease) both}.qmp.in .qmr--a .qma img{animation-delay:.6s}
+@keyframes avw{0%{transform:rotate(0)}30%{transform:rotate(-12deg) scale(1.08)}60%{transform:rotate(8deg)}100%{transform:none}}
+.qmb{position:relative;box-sizing:border-box;max-width:calc(729*var(--u));margin:0 0 calc(18*var(--u));padding:calc(24*var(--u)) calc(32*var(--u)) calc(16*var(--u));font:700 calc(48*var(--u))/1 var(--head);letter-spacing:-.02em;text-transform:uppercase}
+.qmb::after{content:"";position:absolute;bottom:calc(-18*var(--u));width:calc(34*var(--u));height:calc(18*var(--u));background:inherit}
+.qmr--q .qmb{margin-right:calc(8*var(--u));border-radius:calc(24*var(--u)) calc(24*var(--u)) 0 calc(24*var(--u));background:#fff;color:var(--ink)}
+.qmr--q .qmb::after{right:calc(-8*var(--u));clip-path:polygon(0 0,76% 0,100% 100%)}
+.qmr--a .qmb{margin-left:calc(8*var(--u));border-radius:calc(24*var(--u)) calc(24*var(--u)) calc(24*var(--u)) 0;background:var(--pink);color:#fff}
+.qmr--a .qmb::after{left:calc(-8*var(--u));clip-path:polygon(24% 0,100% 0,0 100%)}
+@media (max-width:768px){
+  .chat2{padding:0 8px 48px}
+  .chat2__c{padding:48px 12px;border-radius:24px}
+  .chat2__c::before{left:-160px;bottom:-200px;width:420px;height:420px}
+  .chat2__bg{--t:600px}
+  .chat2 .h2{margin-bottom:24px}
+  .chat2__l{gap:24px;padding:0}
+  .qmp{gap:16px}
+  .qmr{gap:8px;transform:translateY(24px) scale(.92)}
+  .qma{width:40px;height:40px}.qma--u img{width:24px;height:24px}.qma--c img{width:30px;height:30px}
+  .qmb{max-width:calc(100% - 56px);margin:0 0 9px;padding:12px 16px 8px;font-size:24px;letter-spacing:-.01em}
+  .qmb::after{bottom:-9px;width:17px;height:9px}
+  .qmr--q .qmb{margin-right:4px;border-radius:16px 16px 0 16px}.qmr--q .qmb::after{right:-4px}
+  .qmr--a .qmb{margin-left:4px;border-radius:16px 16px 16px 0}.qmr--a .qmb::after{left:-4px}
+}
+@media (prefers-reduced-motion:reduce){.chat2__bg{animation:none}.qmr{transition:none}}
+
+/* «Что мы делаем»: высота экрана, сообщения по очереди */
+.chat2__c{box-sizing:border-box;display:flex;flex-direction:column;height:100svh;min-height:560px}
+.chat2 .h2{flex:none}
+.chat2__l{flex:1;min-height:0;gap:0;justify-content:flex-end;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 calc(64*var(--u)));mask:linear-gradient(transparent,#000 calc(64*var(--u)))}
+.qmw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.qmw.on{grid-template-rows:1fr}
+.qmw>.qmi>.qmr{padding-top:calc(32*var(--u))}
+.qmw:nth-child(even)>.qmi>.qmr{padding-top:calc(24*var(--u))}
+.qmw .qmr{opacity:0;transform:translateY(calc(40*var(--u))) scale(.92)}
+.qmw.on .qmr{opacity:1;transform:none;transition-delay:.12s}
+.qmw.on .qma img{animation:avw .9s var(--ease) .3s both}
+@media (max-width:768px){
+  .chat2__c{padding-bottom:104px}
+  .chat2__l{-webkit-mask:linear-gradient(transparent,#000 40px);mask:linear-gradient(transparent,#000 40px)}
+  .qmw>.qmi>.qmr{padding-top:24px}.qmw:nth-child(even)>.qmi>.qmr{padding-top:16px}
+  .qmw .qmr{transform:translateY(24px) scale(.92)}
+}
+@media (prefers-reduced-motion:reduce){.qmw{transition:none}}
+/* «Что мы делаем»: экран закреплён, сообщения листает прокрутка */
+.chat2{box-sizing:border-box;height:calc(100svh + 8*40svh + 80*var(--u))}
+.chat2__c{position:sticky;top:0}
+@media (max-width:768px){.chat2{height:calc(100svh + 8*40svh + 48px)}}
+.inner .top{background:var(--bg)}
+.chat2__l{justify-content:flex-start;-webkit-mask:none;mask:none}
+.chat2__l.sc{-webkit-mask:linear-gradient(transparent,#000 calc(64*var(--u)));mask:linear-gradient(transparent,#000 calc(64*var(--u)))}
+.chat2__l>.qmw:first-child>.qmi>.qmr{padding-top:0}
+@media (max-width:768px){.chat2__l.sc{-webkit-mask:linear-gradient(transparent,#000 40px);mask:linear-gradient(transparent,#000 40px)}}
+.chat2__l>.qmw:nth-child(odd)>.qmi>.qmr{padding-top:0}
+.qmw:not(.on){transition-duration:.35s}
+.qmw:not(.on) .qmr{transform:translateY(calc(-24*var(--u))) scale(.96);transition-duration:.25s,.35s;transition-delay:0s}
+.chat2{height:calc(100svh + 4*60svh + 80*var(--u))}
+.qmw.on:nth-child(even){transition-delay:.55s}
+.qmw.on:nth-child(even) .qmr{transition-delay:.65s}
+.qmw.on:nth-child(even) .qma img{animation-delay:.85s}
+@media (max-width:768px){.chat2{height:calc(100svh + 4*60svh + 48px)}}
+/* хвостики сообщений — форма из макета */
+.qmb::after{clip-path:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 18' preserveAspectRatio='none'%3E%3Cpath d='M26 0C26 8.4 30.8 15.5 34 18C15.67 18 .74 6 0 0H26Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 18' preserveAspectRatio='none'%3E%3Cpath d='M26 0C26 8.4 30.8 15.5 34 18C15.67 18 .74 6 0 0H26Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.qmr--q .qmb::after{clip-path:none}
+.qmr--a .qmb::after{clip-path:none;transform:scaleX(-1)}
+/* следующая пара видна заранее, но приглушена */
+.qmw.nx .qmr{opacity:.38;filter:saturate(.35);transform:scale(.9);transition-delay:0s}
+.qmw.nx .qmr--q{transform-origin:100% 0}.qmw.nx .qmr--a{transform-origin:0 0}
+.qmw.nx.on:nth-child(even),.qmw.nx.on:nth-child(even) .qmr{transition-delay:0s}
+.qmw.nx .qma img{animation:none}
+.qmw.on:not(.nx) .qmr{filter:none;transition:opacity .45s,transform .7s var(--ease),filter .5s}
+.qmw.nx:nth-child(odd)>.qmi>.qmr{padding-top:calc(48*var(--u))}
+@media (max-width:768px){.qmw.nx:nth-child(odd)>.qmi>.qmr{padding-top:32px}}
+.qmw.nx .qmr{filter:none;opacity:.4}
+/* следующая пара: меньше по размеру, растёт, когда до неё доходит очередь */
+.chat2__l.sc{-webkit-mask:none;mask:none}
+.qmw.nx .qmr{opacity:1;transform:none;filter:none}
+.qmw .qmb{transition:font-size .6s var(--ease),padding .6s var(--ease),border-radius .6s var(--ease),max-width .6s var(--ease)}
+.qmw .qma{transition:width .6s var(--ease),height .6s var(--ease)}
+.qmw .qma img{transition:width .6s var(--ease),height .6s var(--ease)}
+.qmw.nx .qmb{max-width:calc(486*var(--u));padding:calc(16*var(--u)) calc(21*var(--u)) calc(11*var(--u));font-size:calc(32*var(--u));border-radius:calc(16*var(--u)) calc(16*var(--u)) 0 calc(16*var(--u))}
+.qmw.nx .qmr--a .qmb{border-radius:calc(16*var(--u)) calc(16*var(--u)) calc(16*var(--u)) 0}
+.qmw.nx .qma{width:calc(54*var(--u));height:calc(54*var(--u))}
+.qmw.nx .qma--u img{width:calc(32*var(--u));height:calc(32*var(--u))}
+.qmw.nx .qma--c img{width:calc(40*var(--u));height:calc(40*var(--u))}
+@media (max-width:768px){
+  .qmw.nx .qmb{max-width:calc(100% - 64px);padding:8px 11px 6px;font-size:17px;border-radius:12px 12px 0 12px}
+  .qmw.nx .qmr--a .qmb{border-radius:12px 12px 12px 0}
+  .qmw.nx .qma{width:30px;height:30px}.qmw.nx .qma--u img{width:18px;height:18px}.qmw.nx .qma--c img{width:22px;height:22px}
+}
+.qmw .qmb::after{transition:width .6s var(--ease),height .6s var(--ease),bottom .6s var(--ease)}
+.qmw.nx .qmb::after{width:calc(23*var(--u));height:calc(12*var(--u));bottom:calc(-12*var(--u))}
+.qmw.nx .qmr--q .qmb::after{right:calc(-5*var(--u))}.qmw.nx .qmr--a .qmb::after{left:calc(-5*var(--u))}
+@media (max-width:768px){.qmw.nx .qmb::after{width:12px;height:6px;bottom:-6px}.qmw.nx .qmr--q .qmb::after{right:-3px}.qmw.nx .qmr--a .qmb::after{left:-3px}}
+
+.qmi{min-height:0;overflow:hidden}
+/* следующая пара: меньше и неактивная */
+.qmw.nx .qmr{opacity:.45}
+.qmw.on:not(.nx) .qmr{opacity:1}
+/* порядок появления задаёт --dl из скрипта */
+.qmw.on{transition-delay:var(--dl,0s)!important}
+.qmw.on .qmr{transition-delay:calc(var(--dl,0s) + .08s)!important}
+.qmw.on .qma img{animation-delay:calc(var(--dl,0s) + .3s)!important}
+.qmw:not(.on),.qmw:not(.on) .qmr{transition-delay:0s!important}
+/* подгонка по высоте экрана */
+.chat2__l.t1 .qmw.nx .qmb{font-size:calc(24*var(--u));padding:calc(12*var(--u)) calc(16*var(--u)) calc(8*var(--u))}
+.chat2__l.t1 .qmw.nx .qma{width:calc(40*var(--u));height:calc(40*var(--u))}
+.chat2__l.t1 .qmw.nx:nth-child(odd)>.qmi>.qmr{padding-top:calc(32*var(--u))}
+.chat2__l.t2 .qmw.nx:nth-child(even),.chat2__l.t3 .qmw.nx{display:none}
+@media (max-width:768px){.chat2__l.t1 .qmw.nx .qmb{font-size:14px;padding:6px 10px 4px}.chat2__l.t1 .qmw.nx .qma{width:26px;height:26px}.chat2__l.t1 .qmw.nx:nth-child(odd)>.qmi>.qmr{padding-top:20px}}
+.chat2__l.mz *,.chat2__l.mz *::after{transition:none!important}
+.qmw:not(.on){transition-duration:.28s}
+.chat2{padding-bottom:calc(160*var(--u));height:calc(100svh + 4*60svh + 160*var(--u))}
+.chat2__l{-webkit-mask:linear-gradient(#000 calc(100% - 24px),transparent);mask:linear-gradient(#000 calc(100% - 24px),transparent)}
+@media (max-width:768px){.chat2{padding-bottom:128px;height:calc(100svh + 4*60svh + 128px)}}
+.qmw .qmb,.qmw .qma,.qmw .qma img,.qmw .qmb::after{transition-delay:var(--dl,0s)}
+.qmw:not(.on){transition-duration:0s}
+.qmw:not(.on) .qmr{transition-duration:0s!important}
+.chat2{padding-top:calc(8*var(--u))}
+.chat2__c{border:0}
+@media (max-width:768px){.chat2{padding-top:8px}}
+/* плавная смена пар */
+.chat2__l{position:relative}
+.qmw{transition:grid-template-rows .6s var(--ease),transform .6s var(--ease)}
+.qmw.out{position:absolute;left:0;right:0;grid-template-rows:1fr;pointer-events:none;transition:none}
+.qmw.out .qmr{opacity:0!important;transform:translateY(calc(-48*var(--u))) scale(.96)!important;transition:opacity .35s,transform .45s var(--ease)!important}
+.qmw:not(.on):not(.out){transition-duration:0s}
+/* мягкая кривая для смены пар, чтобы движение читалось */
+.qmw{transition:grid-template-rows .6s cubic-bezier(.45,0,.2,1),transform .65s cubic-bezier(.45,0,.2,1)}
+.qmw .qmb{transition:font-size .65s cubic-bezier(.45,0,.2,1),padding .65s cubic-bezier(.45,0,.2,1),border-radius .65s,max-width .65s cubic-bezier(.45,0,.2,1)}
+.qmw .qma,.qmw .qma img,.qmw .qmb::after{transition-duration:.65s;transition-timing-function:cubic-bezier(.45,0,.2,1)}
+.qmw .qmr{transition:opacity .45s,transform .65s cubic-bezier(.45,0,.2,1)}
+/* короче прокрутка между парами */
+.chat2{height:calc(100svh + 4*30svh + 160*var(--u))}
+@media (max-width:768px){.chat2{height:calc(100svh + 4*30svh + 128px)}}
+/* хвостик всегда прилеплен к низу сообщения, без щели при анимации */
+.qmb::after{bottom:auto!important;top:calc(100% - 1px)}
