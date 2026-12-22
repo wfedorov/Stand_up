@@ -192,7 +192,7 @@
   let lastY = scrollY, quietTill = 0;
   const showBar = on => { document.documentElement.classList.toggle('hdr', on); bar.inert = !on; };
   /* в закреплённом блоке «Что мы делаем» шапку не показываем */
-  const pinned = () => { const c = $('.chat2'); if (!c) return false; const r = c.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight * .6; };
+  const pinned = () => { const c = null; if (!c) return false; const r = c.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight * .6; };
   if (!first && bar) {   /* внутренние страницы: шапка видна вверху, прячется при прокрутке вниз и возвращается при прокрутке вверх */
     showBar(true);
     addEventListener('scroll', () => {
@@ -744,7 +744,7 @@
   const gal = $$('.gal__i img');
   if (gal.length && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     let gq = 0;
-    const gp = () => { gq = 0; const h = innerHeight; gal.forEach(im => { const r = im.parentNode.getBoundingClientRect(); if (r.bottom < 0 || r.top > h) return; const k = (r.top + r.height / 2 - h / 2) / h; im.style.setProperty('--py', `${(-k * r.height * .18).toFixed(1)}px`); }); };
+    const gp = () => { gq = 0; const h = innerHeight; gal.forEach(im => { const r = im.parentNode.getBoundingClientRect(); if (r.bottom < 0 || r.top > h) return; const k = (r.top + r.height / 2 - h / 2) / h; im.style.setProperty('--ox', `${Math.max(0, Math.min(100, 50 + k * 40)).toFixed(1)}%`); }); };
     addEventListener('scroll', () => { gq ||= requestAnimationFrame(gp); }, { passive: true }); addEventListener('resize', gp); gp();
   }
 
@@ -772,7 +772,7 @@
     const ro = new ResizeObserver(tear); tears.forEach(([el]) => ro.observe(el)); tear();
   }
   // «Что мы делаем»: экран закреплён, каждое сообщение появляется по прокрутке
-  const chat2 = $('.chat2');
+  const chat2 = null; /* блок «Что мы делаем» теперь статичный, без анимации */
   if (chat2) {
     const rows = $$('.qmw', chat2);
     let shown = -1, fitT = 0;
@@ -813,5 +813,56 @@
         w.style.transition = ''; w.style.transform = ''; });
     };
     addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
+  }
+  // «Что мы делаем»: блок мягко появляется, затем пары вопрос-ответ по очереди, по мере прокрутки
+  const ch2 = $('.chat2__c');
+  if (ch2) {
+    const rows = $$('.qmw', ch2);
+    const io4 = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+      const el = e.target; io4.unobserve(el);
+      if (el === ch2) { ch2.classList.add('in'); return; }
+      const i = rows.indexOf(el); el.classList.add('in'); if (rows[i + 1]) rows[i + 1].classList.add('in');
+    }), { threshold: .1, rootMargin: '0px 0px -4% 0px' });
+    const io5 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ch2.classList.add('in'); io5.disconnect(); } }), { threshold: 0 });
+    io5.observe(ch2); rows.forEach((r, i) => { if (i % 2 === 0) io4.observe(r); });
+  }
+  // Коллажи на мобилке: фото раскладываем от фактической высоты заголовка, чтобы не налезали на текст
+  const cls = $$('.about--cl'), mob = matchMedia('(max-width:768px)');
+  if (cls.length) {
+    const lay = () => cls.forEach(sec => {
+      const ps = $$('.about__p', sec), first = $('.about__s', sec) || $('.about__h', sec), h = $('.about__h', sec), t = $('.about__t', sec);
+      [first, t].forEach(e => e && (e.style.marginTop = ''));
+      ps.forEach(p => p.style.top = '');
+      if (!mob.matches || !h || !t) return;
+      const top = el => el.getBoundingClientRect().top - sec.getBoundingClientRect().top;
+      const bot = el => el.getBoundingClientRect().bottom - sec.getBoundingClientRect().top;
+      const up = ps.slice(0, 3), low = ps.slice(3, 6);
+      const upMax = Math.max(...up.map(bot));
+      const gap = upMax + 20 - top(first);
+      if (gap > 0) first.style.marginTop = `${parseFloat(getComputedStyle(first).marginTop) + gap}px`;
+      const hb = bot(h);
+      low.forEach(p => { const my = parseFloat(getComputedStyle(p).getPropertyValue('--my')) || 0; p.style.top = `${hb + 20 + my}px`; });
+      const lowMax = Math.max(...low.map(bot));
+      const tm = parseFloat(getComputedStyle(t).marginTop), tTop = top(t) - tm;
+      t.style.marginTop = `${Math.max(16, lowMax + 20 - tTop)}px`;
+    });
+    lay(); addEventListener('resize', lay); mob.addEventListener('change', lay);
+    document.fonts && document.fonts.ready.then(lay); addEventListener('load', lay);
+  }
+  // Страница «Комики» на мобилке: карточка, которая ближе всего к центру экрана, показывает иллюстрации
+  const grid = $('.cl__g');
+  if (grid) {
+    const touch = matchMedia('(hover:none), (max-width:768px)');
+    let gq = 0, cur = null, gt = 0;
+    const pick = () => { gq = 0; if (!touch.matches || reduce) return;
+      const mid = innerHeight / 2; let best = null, bd = 1e9;
+      $$('.comic', grid).forEach(c => { const r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+        const d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = c; } });
+      if (best === cur) return;
+      clearTimeout(gt); if (cur) cur.classList.remove('on'); cur = best;
+      if (best) gt = setTimeout(() => best.classList.add('on'), 250);
+    };
+    addEventListener('scroll', () => { gq ||= requestAnimationFrame(pick); }, { passive: true });
+    addEventListener('resize', pick); setTimeout(pick, 600);
   }
 })();

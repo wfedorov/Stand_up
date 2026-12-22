@@ -1396,3 +1396,65 @@ a.comic{display:block;color:inherit;text-decoration:none}
 @media (max-width:768px){.chat2{height:calc(100svh + 4*30svh + 128px)}}
 /* хвостик всегда прилеплен к низу сообщения, без щели при анимации */
 .qmb::after{bottom:auto!important;top:calc(100% - 1px)}
+/* ===== «Что мы делаем»: статичный блок, все сообщения сразу, без анимации и закрепления ===== */
+.chat2{height:auto!important}
+.chat2__c{position:relative;top:auto;height:auto;min-height:0}
+.chat2__bg{animation:none}
+.chat2__l{flex:none;overflow:visible;-webkit-mask:none!important;mask:none!important}
+.qmw,.qmw.out{position:static;grid-template-rows:1fr!important;transition:none!important;transform:none!important}
+.qmi{overflow:visible}
+.qmw .qmr{opacity:1!important;transform:none!important;transition:none!important}
+.qmw .qma img{animation:none!important}
+.chat2__l>.qmw:nth-child(odd)>.qmi>.qmr{padding-top:calc(32*var(--u))}
+.chat2__l>.qmw:nth-child(even)>.qmi>.qmr{padding-top:calc(24*var(--u))}
+.chat2__l>.qmw:first-child>.qmi>.qmr{padding-top:0}
+@media (max-width:768px){.chat2__l>.qmw:nth-child(odd)>.qmi>.qmr{padding-top:24px}.chat2__l>.qmw:nth-child(even)>.qmi>.qmr{padding-top:16px}.chat2__l>.qmw:first-child>.qmi>.qmr{padding-top:0}.chat2__c{padding-bottom:48px}}
+/* лёгкое появление блока и пар вопрос-ответ по очереди */
+.chat2 .chat2__c{opacity:0;transform:translateY(calc(48*var(--u)));transition:opacity .7s,transform .9s var(--ease)}
+.chat2 .chat2__c.in{opacity:1;transform:none}
+.chat2 .qmw .qmr{opacity:0!important;transform:translateY(calc(32*var(--u))) scale(.96)!important;transition:opacity .5s,transform .7s var(--ease)!important}
+.chat2 .qmr--q{transform-origin:100% 100%}.chat2 .qmr--a{transform-origin:0 100%}
+.chat2 .qmw.in .qmr{opacity:1!important;transform:none!important}
+.chat2 .qmw.in:nth-child(even) .qmr{transition-delay:.35s!important}
+@media (max-width:768px){.chat2 .qmw .qmr{transform:translateY(20px) scale(.96)!important}.chat2 .chat2__c{transform:translateY(32px)}}
+@media (prefers-reduced-motion:reduce){.chat2 .chat2__c,.chat2 .qmw .qmr{opacity:1!important;transform:none!important;transition:none!important}}
+/* пары читаются группами: внутри пары ближе, между парами дальше; фон снова плывёт */
+.chat2__l>.qmw:nth-child(odd)>.qmi>.qmr{padding-top:calc(80*var(--u))}
+.chat2__l>.qmw:nth-child(even)>.qmi>.qmr{padding-top:calc(12*var(--u))}
+.chat2__l>.qmw:first-child>.qmi>.qmr{padding-top:0}
+.chat2 .chat2__bg{animation:c2drift 90s linear infinite}
+@media (max-width:768px){.chat2__l>.qmw:nth-child(odd)>.qmi>.qmr{padding-top:48px}.chat2__l>.qmw:nth-child(even)>.qmi>.qmr{padding-top:8px}.chat2__l>.qmw:first-child>.qmi>.qmr{padding-top:0}}
+@media (prefers-reduced-motion:reduce){.chat2 .chat2__bg{animation:none}}
+/* подписи между парами, как даты в Телеграме */
+.qtag{display:table;margin:calc(64*var(--u)) auto calc(16*var(--u));padding:calc(6*var(--u)) calc(16*var(--u));border-radius:999px;background:rgba(255,255,255,.7);color:var(--ink);font:500 calc(18*var(--u))/1.3 var(--text);opacity:0;transform:translateY(calc(12*var(--u)));transition:opacity .5s,transform .6s var(--ease)}
+.chat2__l>.qmw:first-child .qtag{margin-top:0}
+.chat2__l>.qmw:nth-child(odd)>.qmi>.qmr{padding-top:0}
+.chat2__l>.qmw:first-child>.qmi>.qmr{padding-top:0}
+.chat2 .qmw.in .qtag{opacity:1;transform:none}
+@media (max-width:768px){.qtag{margin:40px auto 12px;padding:4px 12px;font-size:13px}.chat2__l>.qmw:nth-child(odd)>.qmi>.qmr{padding-top:0}}
+@media (prefers-reduced-motion:reduce){.qtag{opacity:1;transform:none}}
+@media (min-width:769px){.qtag{font-size:max(15px,calc(20*var(--u)));padding:calc(8*var(--u)) calc(20*var(--u))}}
+/* подписи как в Телеграме: тёмная полупрозрачная плашка в тон фона, белый текст */
+.qtag{background:rgba(150,104,0,.38);color:#fff;font-weight:600;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media (min-width:769px){.qtag{font-size:max(13px,calc(17*var(--u)));padding:calc(5*var(--u)) calc(14*var(--u))}}
+@media (max-width:768px){.qtag{font-size:12px;padding:3px 10px}}
+.qma--u img{width:calc(56*var(--u));height:calc(56*var(--u))}@media (max-width:768px){.qma--u img{width:30px;height:30px}}
+.qma--u img{width:calc(66*var(--u));height:calc(66*var(--u))}@media (max-width:768px){.qma--u img{width:34px;height:34px}}
+.mp__t{text-align:center}
+/* страница комика: интересные факты и новые подписи карточек */
+.cm__fl{margin-top:auto;padding-top:32px;font:700 20px/1 var(--head);text-transform:uppercase;opacity:.5}
+.cm__fl+.cm__b{margin-top:8px;padding-top:0}
+.joke__l{max-width:62%}
+.joke__who{display:block;margin-top:16px;color:#8f7bff;font:700 calc(36*var(--u))/1 var(--head);opacity:1}
+.joke figcaption .joke__who{opacity:2}
+@media (max-width:768px){.cm__fl{margin-top:16px;padding:0;font-size:16px}.joke__who{font-size:24px;margin-top:8px}}
+.joke__l{max-width:none}.joke__who{position:relative;z-index:1}
+.cm__f{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.cm__f li{position:relative;padding-left:22px}
+.cm__f li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--yellow)}
+@media (max-width:768px){.cm__f{gap:8px}}
+.cm__f li::before{top:calc(.75em - 5px)}
+/* галерея: головы не режем — кадр по высоте целиком, параллакс только по горизонтали */
+.gal__i img{height:100%;margin-top:0;transform:none;object-position:var(--ox,50%) 0;transition:object-position .2s linear}
+.gal__i:nth-child(2) img{object-position:var(--ox,40%) 0}
+.about--cl .about__p{object-position:50% 6%}
