@@ -827,23 +827,25 @@
     io5.observe(ch2); rows.forEach((r, i) => { if (i % 2 === 0) io4.observe(r); });
   }
   // Коллажи на мобилке: фото раскладываем от фактической высоты заголовка, чтобы не налезали на текст
-  const cls = $$('.about--cl'), mob = matchMedia('(max-width:768px)');
+  const cls = $$('.about--cl, #about.about'), mob = matchMedia('(max-width:768px)');
   if (cls.length) {
     const lay = () => cls.forEach(sec => {
       const ps = $$('.about__p', sec), first = $('.about__s', sec) || $('.about__h', sec), h = $('.about__h', sec), t = $('.about__t', sec);
       [first, t].forEach(e => e && (e.style.marginTop = ''));
       ps.forEach(p => p.style.top = '');
       if (!mob.matches || !h || !t) return;
-      const top = el => el.getBoundingClientRect().top - sec.getBoundingClientRect().top;
-      const bot = el => el.getBoundingClientRect().bottom - sec.getBoundingClientRect().top;
+      /* меряем без учёта анимации появления (transform), по раскладке */
+      const off = el => { let y = 0, e = el; while (e && e !== sec) { y += e.offsetTop; e = e.offsetParent; } return y; };
+      const top = el => off(el), bot = el => off(el) + el.offsetHeight;
+      const txt = el => ({ t: off(el) - 4, b: off(el) + el.offsetHeight + 6 });
       const up = ps.slice(0, 3), low = ps.slice(3, 6);
       const upMax = Math.max(...up.map(bot));
-      const gap = upMax + 20 - top(first);
+      const gap = upMax + 20 - Math.min(top(first), txt(first).t);
       if (gap > 0) first.style.marginTop = `${parseFloat(getComputedStyle(first).marginTop) + gap}px`;
-      const hb = bot(h);
+      const hb = Math.max(bot(h), txt(h).b);
       low.forEach(p => { const my = parseFloat(getComputedStyle(p).getPropertyValue('--my')) || 0; p.style.top = `${hb + 20 + my}px`; });
       const lowMax = Math.max(...low.map(bot));
-      const tm = parseFloat(getComputedStyle(t).marginTop), tTop = top(t) - tm;
+      const tm = parseFloat(getComputedStyle(t).marginTop), tTop = Math.min(top(t), txt(t).t) - tm;
       t.style.marginTop = `${Math.max(16, lowMax + 20 - tTop)}px`;
     });
     lay(); addEventListener('resize', lay); mob.addEventListener('change', lay);
